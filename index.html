@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务器管理系统 - AI智能版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#36CFC9',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F',
+                        success: '#00B42A',
+                        dark: '#1D2129',
+                        ai: '#7B61FF' // AI功能专用紫色
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            }
+            .hover-lift {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .hover-lift:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #165DFF 0%, #0A3CA0 100%);
+            }
+            .ai-gradient {
+                background: linear-gradient(135deg, #7B61FF 0%, #5436D8 100%);
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none;
+            }
+            .btn-effect {
+                @apply transition-all duration-300 transform hover:scale-105 active:scale-95;
+            }
+            .pulse-animation {
+                animation: pulse 2s infinite;
+            }
+            @keyframes pulse {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(123, 97, 255, 0.4);
+                }
+                70% {
+                    box-shadow: 0 0 0 10px rgba(123, 97, 255, 0);
+                }
+                100% {
+                    box-shadow: 0 0 0 0 rgba(123, 97, 255, 0);
+                }
+            }
+            .ai-thinking {
+                position: relative;
+            }
+            .ai-thinking::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                right: -15px;
+                transform: translateY(-50%);
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background-color: #7B61FF;
+                animation: thinking 1.5s infinite;
+            }
+            @keyframes thinking {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.3; }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-inter text-dark min-h-screen flex flex-col">
+    <!-- 登录界面 -->
+    <div id="login-page" class="flex-grow flex items-center justify-center p-4">
+        <div class="w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full gradient-bg mb-4">
+                    <i class="fa fa-server text-white text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-dark">服务器管理系统</h1>
+                <p class="text-gray-500 mt-1 flex items-center justify-center">
+                    <span>AI智能管理版</span>
+                    <span class="ml-2 inline-block w-3 h-3 rounded-full bg-ai pulse-animation"></span>
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-xl p-6 card-shadow">
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa fa-user text-gray-400"></i>
+                            </div>
+                            <input type="text" id="username" name="username" 
+                                class="block w-full pl-10 py-2.5 border border-gray-300 rounded-lg input-focus"
+                                placeholder="输入用户名" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa fa-lock text-gray-400"></i>
+                            </div>
+                            <input type="password" id="password" name="password" 
+                                class="block w-full pl-10 py-2.5 border border-gray-300 rounded-lg input-focus"
+                                placeholder="输入密码" required>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input id="remember-me" name="remember-me" type="checkbox" 
+                                class="h-4 w-4 text-primary border-gray-300 rounded focus:ring-primary">
+                            <label for="remember-me" class="ml-2 block text-sm text-gray-700">
+                                记住我
+                            </label>
+                        </div>
+                        <a href="#" class="text-sm text-primary hover:text-primary/80">
+                            忘记密码?
+                        </a>
+                    </div>
+                    
+                    <button type="submit" 
+                        class="w-full bg-primary text-white py-2.5 px-4 rounded-lg font-medium btn-effect">
+                        登录
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center text-sm">
+                    <p class="text-gray-500">测试账号：</p>
+                    <p class="text-gray-600 mt-1">管理员: admin / 123456</p>
+                    <p class="text-gray-600">普通用户: user / 123456</p>
+                </div>
+            </div>
+            
+            <div class="mt-6 text-center text-sm text-gray-500">
+                &copy; 2024 服务器管理系统 - AI智能版
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理员界面 -->
+    <div id="admin-dashboard" class="hidden flex flex-col min-h-screen">
+        <!-- 顶部导航栏 -->
+        <header class="gradient-bg text-white shadow-md fixed w-full top-0 z-50 transition-all duration-300">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fa fa-server text-2xl"></i>
+                    <h1 class="text-xl md:text-2xl font-bold">服务器管理系统</h1>
+                    <span class="hidden md:inline-block text-xs bg-ai px-2 py-0.5 rounded-full">AI智能版</span>
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <div class="hidden md:flex items-center space-x-1">
+                        <i class="fa fa-clock-o"></i>
+                        <span id="admin-current-time">--:--:--</span>
+                    </div>
+                    <div class="hidden md:block">
+                        <i class="fa fa-refresh fa-spin"></i>
+                        <span id="admin-last-update">最后更新: 加载中...</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span id="admin-username" class="hidden md:inline">管理员</span>
+                        <button id="admin-logout" class="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-colors">
+                            <i class="fa fa-sign-out"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="container mx-auto px-4 pt-24 pb-16 flex-grow">
+            <!-- AI模式状态 -->
+            <div class="mb-8 bg-white rounded-xl p-4 card-shadow">
+                <div class="flex flex-col md:flex-row items-center justify-between">
+                    <div class="flex items-center mb-3 md:mb-0">
+                        <div class="ai-gradient p-3 rounded-full mr-4">
+                            <i class="fa fa-brain text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold">AI智能管理模式</h3>
+                            <p class="text-sm text-gray-500">自动优化服务器环境，智能调节温度和内存</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center">
+                        <span id="ai-status-text" class="mr-3 font-medium">已禁用</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="ai-mode-toggle" class="sr-only peer">
+                            <div class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-ai/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-ai"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 状态概览 -->
+            <div class="mb-8">
+                <h2 class="text-[clamp(1.25rem,3vw,1.75rem)] font-bold mb-2">系统状态概览</h2>
+                <p class="text-gray-500 mb-6">实时监控服务器关键指标</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 系统状态卡片 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-gray-500 font-medium">系统状态</h3>
+                                <p class="text-2xl font-bold mt-1 text-success">正常运行中</p>
+                            </div>
+                            <div class="bg-success/10 p-3 rounded-lg">
+                                <i class="fa fa-check-circle text-success text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            <p>运行时间: <span id="admin-uptime">58 天 12 小时</span></p>
+                            <p>CPU 使用率: <span id="admin-cpu-usage">18%</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- 警告信息卡片 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-gray-500 font-medium">警告信息</h3>
+                                <p class="text-2xl font-bold mt-1 text-warning">1 条警告</p>
+                            </div>
+                            <div class="bg-warning/10 p-3 rounded-lg">
+                                <i class="fa fa-exclamation-triangle text-warning text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            <p>硬盘空间不足</p>
+                            <p class="text-warning">建议清理或扩容</p>
+                        </div>
+                    </div>
+                    
+                    <!-- AI操作卡片 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-gray-500 font-medium">AI最近操作</h3>
+                                <p class="text-2xl font-bold mt-1 text-ai">2小时前</p>
+                            </div>
+                            <div class="bg-ai/10 p-3 rounded-lg">
+                                <i class="fa fa-cogs text-ai text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            <p>自动调节空调至 24°C</p>
+                            <p>内存优化释放 1.2GB</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 核心监控指标 -->
+            <div class="mb-8">
+                <h2 class="text-[clamp(1.25rem,3vw,1.75rem)] font-bold mb-6">核心监控指标</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- 空调温度监控 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i class="fa fa-thermometer-half text-primary mr-2"></i>
+                                机房空调温度
+                            </h3>
+                            <div class="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
+                                实时监控
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center justify-between mb-6">
+                            <div class="text-center md:text-left mb-4 md:mb-0">
+                                <p class="text-gray-500 mb-1">当前温度</p>
+                                <p class="text-4xl font-bold" id="admin-current-temp">24°C</p>
+                                <p class="text-success text-sm mt-1">
+                                    <i class="fa fa-check-circle"></i> 处于最佳范围
+                                </p>
+                                <p id="ai-temp-recommendation" class="text-ai text-sm mt-1 hidden">
+                                    <i class="fa fa-lightbulb-o"></i> AI建议: 温度保持在24°C
+                                </p>
+                            </div>
+                            
+                            <div class="w-full md:w-2/3 h-48">
+                                <canvas id="admin-temp-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between mt-6">
+                            <div class="grid grid-cols-3 gap-2 text-center text-sm w-full md:w-2/3">
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="text-gray-500">最低</p>
+                                    <p class="font-semibold">22°C</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="text-gray-500">最佳</p>
+                                    <p class="font-semibold">23-25°C</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="text-gray-500">最高</p>
+                                    <p class="font-semibold">26°C</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-2 w-full md:w-1/3 justify-center md:justify-end">
+                                <button id="admin-temp-down" class="bg-primary text-white p-2 rounded-lg btn-effect">
+                                    <i class="fa fa-minus"></i> 调低
+                                </button>
+                                <button id="admin-temp-up" class="bg-primary text-white p-2 rounded-lg btn-effect">
+                                    <i class="fa fa-plus"></i> 调高
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 内存使用监控 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i class="fa fa-microchip text-primary mr-2"></i>
+                                内存使用情况
+                            </h3>
+                            <div class="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
+                                实时监控
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center justify-between mb-6">
+                            <div class="text-center md:text-left mb-4 md:mb-0">
+                                <p class="text-gray-500 mb-1">使用率</p>
+                                <p class="text-4xl font-bold" id="admin-memory-usage">62%</p>
+                                <p class="text-gray-500 text-sm mt-1">
+                                    已用: <span id="admin-memory-used">12.4 GB</span> / 总: <span id="admin-memory-total">20 GB</span>
+                                </p>
+                                <p id="ai-memory-recommendation" class="text-ai text-sm mt-1 hidden">
+                                    <i class="fa fa-lightbulb-o"></i> AI建议: 内存使用率正常
+                                </p>
+                            </div>
+                            
+                            <div class="w-full md:w-2/3 h-48">
+                                <canvas id="admin-memory-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full bg-gray-100 rounded-full h-2.5 mb-1">
+                            <div id="admin-memory-bar" class="bg-primary h-2.5 rounded-full" style="width: 62%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500 mb-6">
+                            <span>0 GB</span>
+                            <span>10 GB</span>
+                            <span>20 GB</span>
+                        </div>
+                        
+                        <button id="admin-clean-memory" class="w-full bg-warning text-white py-2.5 px-4 rounded-lg font-medium btn-effect">
+                            <i class="fa fa-broom mr-2"></i> 清理内存
+                        </button>
+                    </div>
+                    
+                    <!-- 硬盘存储监控 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow lg:col-span-2">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i class="fa fa-hdd-o text-primary mr-2"></i>
+                                硬盘存储情况
+                            </h3>
+                            <div class="bg-warning/10 text-warning px-3 py-1 rounded-full text-sm font-medium">
+                                空间不足
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                            <div class="text-center">
+                                <p class="text-gray-500 mb-1">总容量</p>
+                                <p class="text-2xl font-bold">2.0 TB</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-500 mb-1">已使用</p>
+                                <p class="text-2xl font-bold text-warning">1.8 TB</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-500 mb-1">剩余空间</p>
+                                <p class="text-2xl font-bold text-danger">200 GB</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-500 mb-1">使用率</p>
+                                <p class="text-2xl font-bold text-warning">90%</p>
+                            </div>
+                        </div>
+                        
+                        <div class="h-64">
+                            <canvas id="admin-storage-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI管理面板 -->
+            <div class="mb-8">
+                <h2 class="text-[clamp(1.25rem,3vw,1.75rem)] font-bold mb-6 flex items-center">
+                    <i class="fa fa-robot text-ai mr-2"></i>
+                    AI智能管理中心
+                </h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- AI设置面板 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow lg:col-span-1">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fa fa-sliders text-ai mr-2"></i>
+                            AI管理设置
+                        </h3>
+                        
+                        <div class="space-y-5">
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="text-sm font-medium text-gray-700">自动温度调节</label>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="ai-auto-temp" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-ai/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-ai"></div>
+                                    </label>
+                                </div>
+                                <p class="text-xs text-gray-500">AI将根据服务器负载自动调节温度</p>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="text-sm font-medium text-gray-700">自动内存清理</label>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="ai-auto-memory" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-ai/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-ai"></div>
+                                    </label>
+                                </div>
+                                <p class="text-xs text-gray-500">内存使用率超过80%时自动清理</p>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">温度调节灵敏度</label>
+                                <input type="range" min="1" max="10" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-ai" id="temp-sensitivity">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>低</span>
+                                    <span>中</span>
+                                    <span>高</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">AI学习周期</label>
+                                <select class="w-full p-2 border border-gray-300 rounded-lg input-focus text-sm">
+                                    <option>每小时优化一次</option>
+                                    <option selected>每6小时优化一次</option>
+                                    <option>每天优化一次</option>
+                                </select>
+                            </div>
+                            
+                            <button class="w-full bg-ai text-white py-2 px-4 rounded-lg font-medium btn-effect">
+                                <i class="fa fa-save mr-1"></i> 保存AI设置
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- AI分析与建议 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow lg:col-span-2">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fa fa-lightbulb-o text-ai mr-2"></i>
+                            AI分析与建议
+                        </h3>
+                        
+                        <div class="mb-4 p-4 bg-ai/5 rounded-lg border border-ai/20">
+                            <div class="flex">
+                                <div class="ai-gradient p-2 rounded-full mr-3 mt-0.5">
+                                    <i class="fa fa-robot text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-ai ai-thinking">系统分析报告</p>
+                                    <p class="text-sm text-gray-700 mt-1">
+                                        根据过去72小时数据分析，服务器在每日14:00-16:00负载较高，建议此时间段将空调温度调低1°C，并提前清理内存。硬盘空间将在5天内耗尽，建议立即清理或扩容。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4 class="font-medium mb-3">AI操作日志</h4>
+                        <div class="space-y-3 max-h-64 overflow-y-auto pr-2">
+                            <div class="flex items-start p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-ai/10 p-2 rounded-full mr-3 mt-0.5">
+                                    <i class="fa fa-thermometer-half text-ai"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">自动调节空调温度</p>
+                                    <p class="text-xs text-gray-500">将温度从24.5°C调节至24°C (基于CPU负载降低)</p>
+                                    <p class="text-xs text-gray-400 mt-1">2小时前</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-ai/10 p-2 rounded-full mr-3 mt-0.5">
+                                    <i class="fa fa-microchip text-ai"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">自动内存清理</p>
+                                    <p class="text-xs text-gray-500">释放1.2GB内存 (使用率从68%降至62%)</p>
+                                    <p class="text-xs text-gray-400 mt-1">4小时前</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-ai/10 p-2 rounded-full mr-3 mt-0.5">
+                                    <i class="fa fa-thermometer-half text-ai"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">自动调节空调温度</p>
+                                    <p class="text-xs text-gray-500">将温度从23.5°C调节至24°C (基于环境温度上升)</p>
+                                    <p class="text-xs text-gray-400 mt-1">昨天 16:30</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-ai/10 p-2 rounded-full mr-3 mt-0.5">
+                                    <i class="fa fa-exclamation-circle text-ai"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">系统预警</p>
+                                    <p class="text-xs text-gray-500">检测到硬盘空间不足，建议清理或扩容</p>
+                                    <p class="text-xs text-gray-400 mt-1">昨天 10:15</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 操作与日志 -->
+            <div>
+                <h2 class="text-[clamp(1.25rem,3vw,1.75rem)] font-bold mb-6">系统操作</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl p-5 card-shadow">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fa fa-cogs text-primary mr-2"></i>
+                            系统操作
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button class="bg-white border border-gray-200 rounded-xl p-4 card-shadow hover-lift flex flex-col items-center justify-center">
+                                <div class="bg-primary/10 p-3 rounded-full mb-2">
+                                    <i class="fa fa-refresh text-primary text-xl"></i>
+                                </div>
+                                <h4 class="font-medium text-center text-sm">重启服务器</h4>
+                            </button>
+                            
+                            <button class="bg-white border border-gray-200 rounded-xl p-4 card-shadow hover-lift flex flex-col items-center justify-center">
+                                <div class="bg-primary/10 p-3 rounded-full mb-2">
+                                    <i class="fa fa-power-off text-primary text-xl"></i>
+                                </div>
+                                <h4 class="font-medium text-center text-sm">关闭服务器</h4>
+                            </button>
+                            
+                            <button class="bg-white border border-gray-200 rounded-xl p-4 card-shadow hover-lift flex flex-col items-center justify-center">
+                                <div class="bg-primary/10 p-3 rounded-full mb-2">
+                                    <i class="fa fa-download text-primary text-xl"></i>
+                                </div>
+                                <h4 class="font-medium text-center text-sm">清理存储空间</h4>
+                            </button>
+                            
+                            <button id="admin-generate-log" class="bg-white border border-gray-200 rounded-xl p-4 card-shadow hover-lift flex flex-col items-center justify-center">
+                                <div class="bg-primary/10 p-3 rounded-full mb-2">
+                                    <i class="fa fa-file-text-o text-primary text-xl"></i>
+                                </div>
+                                <h4 class="font-medium text-center text-sm">生成系统日志</h4>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-5 card-shadow">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fa fa-history text-primary mr-2"></i>
+                            操作日志
+                        </h3>
+                        
+                        <div class="space-y-4 max-h-64 overflow-y-auto pr-2">
+                            <div class="flex items-start">
+                                <div class="bg-primary/10 p-2 rounded-full mr-3 mt-1">
+                                    <i class="fa fa-refresh text-primary"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">系统数据已更新</p>
+                                    <p class="text-sm text-gray-500">今天 14:30:22</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-success/10 p-2 rounded-full mr-3 mt-1">
+                                    <i class="fa fa-check text-success"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">内存清理完成</p>
+                                    <p class="text-sm text-gray-500">今天 11:15:08</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-primary/10 p-2 rounded-full mr-3 mt-1">
+                                    <i class="fa fa-thermometer-half text-primary"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">空调温度已调整至 24°C</p>
+                                    <p class="text-sm text-gray-500">昨天 16:42:31</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-primary/10 p-2 rounded-full mr-3 mt-1">
+                                    <i class="fa fa-file-text-o text-primary"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">系统日志已生成</p>
+                                    <p class="text-sm text-gray-500">昨天 10:05:17</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-warning/10 p-2 rounded-full mr-3 mt-1">
+                                    <i class="fa fa-exclamation-triangle text-warning"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">硬盘空间不足警告</p>
+                                    <p class="text-sm text-gray-500">2023-06-15 09:20:45</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="bg-dark text-white py-8">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-4 md:mb-0">
+                        <p class="text-gray-400 text-sm">© 2024 服务器管理系统 - AI智能版. 保留所有权利.</p>
+                    </div>
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-question-circle"></i> 帮助中心
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-cog"></i> 设置
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-user"></i> 关于我们
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 普通用户界面 -->
+    <div id="user-dashboard" class="hidden flex flex-col min-h-screen">
+        <!-- 顶部导航栏 -->
+        <header class="gradient-bg text-white shadow-md fixed w-full top-0 z-50 transition-all duration-300">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fa fa-server text-2xl"></i>
+                    <h1 class="text-xl md:text-2xl font-bold">服务器管理系统</h1>
+                    <span class="hidden md:inline-block text-xs bg-ai px-2 py-0.5 rounded-full">AI智能版</span>
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <div class="hidden md:flex items-center space-x-1">
+                        <i class="fa fa-clock-o"></i>
+                        <span id="user-current-time">--:--:--</span>
+                    </div>
+                    <div class="hidden md:block">
+                        <i class="fa fa-refresh fa-spin"></i>
+                        <span id="user-last-update">最后更新: 加载中...</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span id="user-username" class="hidden md:inline">普通用户</span>
+                        <button id="user-logout" class="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-colors">
+                            <i class="fa fa-sign-out"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="container mx-auto px-4 pt-24 pb-16 flex-grow">
+            <!-- AI模式状态（用户只能查看） -->
+            <div class="mb-8 bg-white rounded-xl p-4 card-shadow">
+                <div class="flex flex-col md:flex-row items-center justify-between">
+                    <div class="flex items-center mb-3 md:mb-0">
+                        <div class="ai-gradient p-3 rounded-full mr-4">
+                            <i class="fa fa-brain text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold">AI智能管理模式</h3>
+                            <p class="text-sm text-gray-500">自动优化服务器环境，智能调节温度和内存</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center">
+                        <span id="user-ai-status-text" class="mr-3 font-medium">已禁用</span>
+                        <div class="w-14 h-7 bg-gray-200 rounded-full">
+                            <div class="bg-gray-400 absolute top-[2px] left-[2px] h-6 w-6 rounded-full transition-all"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 状态概览 -->
+            <div class="mb-8">
+                <h2 class="text-[clamp(1.25rem,3vw,1.75rem)] font-bold mb-2">系统状态概览</h2>
+                <p class="text-gray-500 mb-6">查看服务器关键指标</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 系统状态卡片 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-gray-500 font-medium">系统状态</h3>
+                                <p class="text-2xl font-bold mt-1 text-success">正常运行中</p>
+                            </div>
+                            <div class="bg-success/10 p-3 rounded-lg">
+                                <i class="fa fa-check-circle text-success text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            <p>运行时间: <span id="user-uptime">58 天 12 小时</span></p>
+                            <p>CPU 使用率: <span id="user-cpu-usage">18%</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- 警告信息卡片 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow hover-lift">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-gray-500 font-medium">警告信息</h3>
+                                <p class="text-2xl font-bold mt-1 text-warning">1 条警告</p>
+                            </div>
+                            <div class="bg-warning/10 p-3 rounded-lg">
+                                <i class="fa fa-exclamation-triangle text-warning text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            <p>硬盘空间不足</p>
+                            <p class="text-warning">请联系管理员处理</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 核心监控指标 -->
+            <div class="mb-8">
+                <h2 class="text-[clamp(1.25rem,3vw,1.75rem)] font-bold mb-6">系统监控指标</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- 空调温度监控 (用户只能查看，不能调节) -->
+                    <div class="bg-white rounded-xl p-5 card-shadow">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i class="fa fa-thermometer-half text-primary mr-2"></i>
+                                机房空调温度
+                            </h3>
+                            <div class="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
+                                只读
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center justify-between mb-6">
+                            <div class="text-center md:text-left mb-4 md:mb-0">
+                                <p class="text-gray-500 mb-1">当前温度</p>
+                                <p class="text-4xl font-bold" id="user-current-temp">24°C</p>
+                                <p class="text-success text-sm mt-1">
+                                    <i class="fa fa-check-circle"></i> 处于最佳范围
+                                </p>
+                                <p id="user-ai-temp-recommendation" class="text-ai text-sm mt-1 hidden">
+                                    <i class="fa fa-lightbulb-o"></i> AI建议: 温度保持在24°C
+                                </p>
+                            </div>
+                            
+                            <div class="w-full md:w-2/3 h-48">
+                                <canvas id="user-temp-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-2 text-center text-sm">
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <p class="text-gray-500">最低</p>
+                                <p class="font-semibold">22°C</p>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <p class="text-gray-500">最佳</p>
+                                <p class="font-semibold">23-25°C</p>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <p class="text-gray-500">最高</p>
+                                <p class="font-semibold">26°C</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 内存使用监控 (用户只能查看，不能清理) -->
+                    <div class="bg-white rounded-xl p-5 card-shadow">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i class="fa fa-microchip text-primary mr-2"></i>
+                                内存使用情况
+                            </h3>
+                            <div class="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
+                                只读
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center justify-between mb-6">
+                            <div class="text-center md:text-left mb-4 md:mb-0">
+                                <p class="text-gray-500 mb-1">使用率</p>
+                                <p class="text-4xl font-bold" id="user-memory-usage">62%</p>
+                                <p class="text-gray-500 text-sm mt-1">
+                                    已用: <span id="user-memory-used">12.4 GB</span> / 总: <span id="user-memory-total">20 GB</span>
+                                </p>
+                                <p id="user-ai-memory-recommendation" class="text-ai text-sm mt-1 hidden">
+                                    <i class="fa fa-lightbulb-o"></i> AI建议: 内存使用率正常
+                                </p>
+                            </div>
+                            
+                            <div class="w-full md:w-2/3 h-48">
+                                <canvas id="user-memory-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full bg-gray-100 rounded-full h-2.5 mb-1">
+                            <div id="user-memory-bar" class="bg-primary h-2.5 rounded-full" style="width: 62%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>0 GB</span>
+                            <span>10 GB</span>
+                            <span>20 GB</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 硬盘存储监控 -->
+                    <div class="bg-white rounded-xl p-5 card-shadow lg:col-span-2">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i class="fa fa-hdd-o text-primary mr-2"></i>
+                                硬盘存储情况
+                            </h3>
+                            <div class="bg-warning/10 text-warning px-3 py-1 rounded-full text-sm font-medium">
+                                空间不足
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                            <div class="text-center">
+                                <p class="text-gray-500 mb-1">总容量</p>
+                                <p class="text-2xl font-bold">2.0 TB</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-500 mb-1">已使用</p>
+                                <p class="text-2xl font-bold text-warning">1.8 TB</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-500 mb-1">剩余空间</p>
+                                <p class="text-2xl font-bold text-danger">200 GB</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-gray-500 mb-1">使用率</p>
+                                <p class="text-2xl font-bold text-warning">90%</p>
+                            </div>
+                        </div>
+                        
+                        <div class="h-64">
+                            <canvas id="user-storage-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI状态查看（用户版） -->
+            <div class="mb-8">
+                <h2 class="text-[clamp(1.25rem,3vw,1.75rem)] font-bold mb-6 flex items-center">
+                    <i class="fa fa-robot text-ai mr-2"></i>
+                    AI智能管理状态
+                </h2>
+                
+                <div class="bg-white rounded-xl p-5 card-shadow">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold mb-2">AI系统状态</h3>
+                        <p class="text-sm text-gray-600">AI系统持续监控服务器性能，自动优化运行环境</p>
+                    </div>
+                    
+                    <div class="space-y-4 max-h-64 overflow-y-auto pr-2">
+                        <div class="flex items-start p-3 bg-gray-50 rounded-lg">
+                            <div class="bg-ai/10 p-2 rounded-full mr-3 mt-0.5">
+                                <i class="fa fa-thermometer-half text-ai"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">自动调节空调温度</p>
+                                <p class="text-xs text-gray-500">将温度从24.5°C调节至24°C (基于CPU负载降低)</p>
+                                <p class="text-xs text-gray-400 mt-1">2小时前</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start p-3 bg-gray-50 rounded-lg">
+                            <div class="bg-ai/10 p-2 rounded-full mr-3 mt-0.5">
+                                <i class="fa fa-microchip text-ai"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">自动内存清理</p>
+                                <p class="text-xs text-gray-500">释放1.2GB内存 (使用率从68%降至62%)</p>
+                                <p class="text-xs text-gray-400 mt-1">4小时前</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start p-3 bg-gray-50 rounded-lg">
+                            <div class="bg-ai/10 p-2 rounded-full mr-3 mt-0.5">
+                                <i class="fa fa-exclamation-circle text-ai"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm">系统预警</p>
+                                <p class="text-xs text-gray-500">检测到硬盘空间不足，建议清理或扩容</p>
+                                <p class="text-xs text-gray-400 mt-1">昨天 10:15</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 用户操作 -->
+            <div>
+                <h2 class="text-[clamp(1.25rem,3vw,1.75rem)] font-bold mb-6">用户操作</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl p-5 card-shadow">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fa fa-cogs text-primary mr-2"></i>
+                            可用操作
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button id="user-generate-log" class="bg-white border border-gray-200 rounded-xl p-4 card-shadow hover-lift flex flex-col items-center justify-center">
+                                <div class="bg-primary/10 p-3 rounded-full mb-2">
+                                    <i class="fa fa-file-text-o text-primary text-xl"></i>
+                                </div>
+                                <h4 class="font-medium text-center text-sm">生成系统日志</h4>
+                            </button>
+                            
+                            <button disabled class="bg-white border border-gray-200 rounded-xl p-4 card-shadow opacity-50 flex flex-col items-center justify-center cursor-not-allowed">
+                                <div class="bg-gray-100 p-3 rounded-full mb-2">
+                                    <i class="fa fa-refresh text-gray-400 text-xl"></i>
+                                </div>
+                                <h4 class="font-medium text-center text-sm text-gray-500">重启服务器</h4>
+                                <p class="text-xs text-gray-400 mt-1">无权限</p>
+                            </button>
+                            
+                            <button disabled class="bg-white border border-gray-200 rounded-xl p-4 card-shadow opacity-50 flex flex-col items-center justify-center cursor-not-allowed">
+                                <div class="bg-gray-100 p-3 rounded-full mb-2">
+                                    <i class="fa fa-broom text-gray-400 text-xl"></i>
+                                </div>
+                                <h4 class="font-medium text-center text-sm text-gray-500">清理内存</h4>
+                                <p class="text-xs text-gray-400 mt-1">无权限</p>
+                            </button>
+                            
+                            <button disabled class="bg-white border border-gray-200 rounded-xl p-4 card-shadow opacity-50 flex flex-col items-center justify-center cursor-not-allowed">
+                                <div class="bg-gray-100 p-3 rounded-full mb-2">
+                                    <i class="fa fa-download text-gray-400 text-xl"></i>
+                                </div>
+                                <h4 class="font-medium text-center text-sm text-gray-500">清理存储空间</h4>
+                                <p class="text-xs text-gray-400 mt-1">无权限</p>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-5 card-shadow">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fa fa-history text-primary mr-2"></i>
+                            操作日志
+                        </h3>
+                        
+                        <div class="space-y-4 max-h-64 overflow-y-auto pr-2">
+                            <div class="flex items-start">
+                                <div class="bg-primary/10 p-2 rounded-full mr-3 mt-1">
+                                    <i class="fa fa-refresh text-primary"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">系统数据已更新</p>
+                                    <p class="text-sm text-gray-500">今天 14:30:22</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-primary/10 p-2 rounded-full mr-3 mt-1">
+                                    <i class="fa fa-file-text-o text-primary"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">系统日志已生成</p>
+                                    <p class="text-sm text-gray-500">昨天 10:05:17</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-warning/10 p-2 rounded-full mr-3 mt-1">
+                                    <i class="fa fa-exclamation-triangle text-warning"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium">硬盘空间不足警告</p>
+                                    <p class="text-sm text-gray-500">2023-06-15 09:20:45</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="bg-dark text-white py-8">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-4 md:mb-0">
+                        <p class="text-gray-400 text-sm">© 2024 服务器管理系统 - AI智能版. 保留所有权利.</p>
+                    </div>
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-question-circle"></i> 帮助中心
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-user"></i> 关于我们
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 通知弹窗 -->
+    <div id="notification" class="fixed bottom-5 right-5 bg-dark text-white p-4 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 max-w-sm">
+        <div class="flex items-start">
+            <div id="notification-icon" class="mr-3 text-xl">
+                <i class="fa fa-info-circle"></i>
+            </div>
+            <div class="flex-grow">
+                <h3 id="notification-title" class="font-bold text-lg mb-1">通知标题</h3>
+                <p id="notification-message" class="text-gray-300 text-sm">通知内容将显示在这里...</p>
+            </div>
+            <button id="close-notification" class="ml-2 text-gray-400 hover:text-white">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let adminCharts = {};
+        let userCharts = {};
+        let aiModeActive = false;
+        let aiInterval;
+        
+        // 显示通知
+        function showNotification(title, message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const titleEl = document.getElementById('notification-title');
+            const messageEl = document.getElementById('notification-message');
+            const iconEl = document.getElementById('notification-icon');
+            
+            // 设置内容
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            // 设置图标和颜色
+            iconEl.innerHTML = '';
+            let icon, color;
+            
+            switch(type) {
+                case 'success':
+                    icon = 'fa-check-circle';
+                    color = 'text-success';
+                    break;
+                case 'error':
+                    icon = 'fa-times-circle';
+                    color = 'text-danger';
+                    break;
+                case 'warning':
+                    icon = 'fa-exclamation-circle';
+                    color = 'text-warning';
+                    break;
+                case 'ai':
+                    icon = 'fa-robot';
+                    color = 'text-ai';
+                    break;
+                default:
+                    icon = 'fa-info-circle';
+                    color = 'text-primary';
+            }
+            
+            iconEl.innerHTML = `<i class="fa ${icon} ${color}"></i>`;
+            
+            // 显示通知
+            notification.classList.remove('translate-y-20', 'opacity-0');
+            notification.classList.add('translate-y-0', 'opacity-100');
+            
+            // 5秒后自动关闭
+            setTimeout(() => {
+                hideNotification();
+            }, 5000);
+        }
+        
+        // 隐藏通知
+        function hideNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.remove('translate-y-0', 'opacity-100');
+            notification.classList.add('translate-y-20', 'opacity-0');
+        }
+        
+        // 更新当前时间
+        function updateTime(page) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('zh-CN', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit' 
+            });
+            
+            if (page === 'admin') {
+                document.getElementById('admin-current-time').textContent = timeString;
+            } else if (page === 'user') {
+                document.getElementById('user-current-time').textContent = timeString;
+            }
+        }
+        
+        // 初始化管理员图表
+        function initAdminCharts() {
+            // 温度图表
+            const tempCtx = document.getElementById('admin-temp-chart').getContext('2d');
+            const tempChart = new Chart(tempCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '现在'],
+                    datasets: [{
+                        label: '温度 (°C)',
+                        data: [23, 22.5, 23, 24, 24.5, 24, 24],
+                        borderColor: '#165DFF',
+                        backgroundColor: 'rgba(22, 93, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 20,
+                            max: 28,
+                            ticks: {
+                                stepSize: 2
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 内存图表
+            const memoryCtx = document.getElementById('admin-memory-chart').getContext('2d');
+            const memoryChart = new Chart(memoryCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '现在'],
+                    datasets: [{
+                        label: '内存使用率 (%)',
+                        data: [45, 38, 52, 65, 68, 60, 62],
+                        borderColor: '#165DFF',
+                        backgroundColor: 'rgba(22, 93, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 存储图表
+            const storageCtx = document.getElementById('admin-storage-chart').getContext('2d');
+            const storageChart = new Chart(storageCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['已使用空间', '剩余空间'],
+                    datasets: [{
+                        data: [1.8, 0.2],
+                        backgroundColor: ['#FF7D00', '#F2F3F5'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} TB (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+            
+            return { tempChart, memoryChart, storageChart };
+        }
+        
+        // 初始化用户图表
+        function initUserCharts() {
+            // 温度图表
+            const tempCtx = document.getElementById('user-temp-chart').getContext('2d');
+            const tempChart = new Chart(tempCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '现在'],
+                    datasets: [{
+                        label: '温度 (°C)',
+                        data: [23, 22.5, 23, 24, 24.5, 24, 24],
+                        borderColor: '#165DFF',
+                        backgroundColor: 'rgba(22, 93, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 20,
+                            max: 28,
+                            ticks: {
+                                stepSize: 2
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 内存图表
+            const memoryCtx = document.getElementById('user-memory-chart').getContext('2d');
+            const memoryChart = new Chart(memoryCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '现在'],
+                    datasets: [{
+                        label: '内存使用率 (%)',
+                        data: [45, 38, 52, 65, 68, 60, 62],
+                        borderColor: '#165DFF',
+                        backgroundColor: 'rgba(22, 93, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 存储图表
+            const storageCtx = document.getElementById('user-storage-chart').getContext('2d');
+            const storageChart = new Chart(storageCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['已使用空间', '剩余空间'],
+                    datasets: [{
+                        data: [1.8, 0.2],
+                        backgroundColor: ['#FF7D00', '#F2F3F5'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} TB (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+            
+            return { tempChart, memoryChart, storageChart };
+        }
+        
+        // 模拟管理员数据更新
+        function simulateAdminDataUpdate() {
+            // 更新时间戳
+            const now = new Date();
+            document.getElementById('admin-last-update').textContent = `最后更新: ${now.toLocaleString('zh-CN')}`;
+            
+            // 随机波动温度 (22-26之间)
+            const currentTemp = document.getElementById('admin-current-temp');
+            let temp = parseFloat(currentTemp.textContent);
+            temp += (Math.random() - 0.5) * 0.4;
+            temp = Math.max(22, Math.min(26, temp));
+            currentTemp.textContent = temp.toFixed(1) + '°C';
+            
+            // 更新温度状态文本
+            let tempStatus = currentTemp.nextElementSibling;
+            if (temp >= 23 && temp <= 25) {
+                tempStatus.innerHTML = '<i class="fa fa-check-circle"></i> 处于最佳范围';
+                tempStatus.className = 'text-success text-sm mt-1';
+            } else if (temp < 23) {
+                tempStatus.innerHTML = '<i class="fa fa-thermometer-empty"></i> 温度偏低';
+                tempStatus.className = 'text-primary text-sm mt-1';
+            } else {
+                tempStatus.innerHTML = '<i class="fa fa-thermometer-full"></i> 温度偏高';
+                tempStatus.className = 'text-warning text-sm mt-1';
+            }
+            
+            // 更新温度图表
+            adminCharts.tempChart.data.datasets[0].data.pop();
+            adminCharts.tempChart.data.datasets[0].data.push(temp);
+            adminCharts.tempChart.update();
+            
+            // 随机波动内存使用率 (50-70之间)
+            const memoryUsage = document.getElementById('admin-memory-usage');
+            const memoryBar = document.getElementById('admin-memory-bar');
+            const memoryUsed = document.getElementById('admin-memory-used');
+            
+            let usage = parseFloat(memoryUsage.textContent);
+            usage += (Math.random() - 0.5) * 2;
+            usage = Math.max(50, Math.min(70, usage));
+            memoryUsage.textContent = usage.toFixed(0) + '%';
+            memoryBar.style.width = usage.toFixed(0) + '%';
+            
+            // 计算已使用内存
+            const usedGB = (20 * usage / 100).toFixed(1);
+            memoryUsed.textContent = `${usedGB} GB`;
+            
+            // 更新内存图表
+            adminCharts.memoryChart.data.datasets[0].data.pop();
+            adminCharts.memoryChart.data.datasets[0].data.push(usage);
+            adminCharts.memoryChart.update();
+            
+            // 如果AI模式激活，检查是否需要自动调节
+            if (aiModeActive && document.getElementById('ai-auto-temp').checked) {
+                checkAndAdjustTemperatureAI(temp);
+            }
+            
+            // 如果AI模式激活，检查是否需要自动清理内存
+            if (aiModeActive && document.getElementById('ai-auto-memory').checked) {
+                checkAndCleanMemoryAI(usage);
+            }
+        }
+        
+        // 模拟用户数据更新
+        function simulateUserDataUpdate() {
+            // 更新时间戳
+            const now = new Date();
+            document.getElementById('user-last-update').textContent = `最后更新: ${now.toLocaleString('zh-CN')}`;
+            
+            // 随机波动温度 (22-26之间)
+            const currentTemp = document.getElementById('user-current-temp');
+            let temp = parseFloat(currentTemp.textContent);
+            temp += (Math.random() - 0.5) * 0.4;
+            temp = Math.max(22, Math.min(26, temp));
+            currentTemp.textContent = temp.toFixed(1) + '°C';
+            
+            // 更新温度状态文本
+            let tempStatus = currentTemp.nextElementSibling;
+            if (temp >= 23 && temp <= 25) {
+                tempStatus.innerHTML = '<i class="fa fa-check-circle"></i> 处于最佳范围';
+                tempStatus.className = 'text-success text-sm mt-1';
+            } else if (temp < 23) {
+                tempStatus.innerHTML = '<i class="fa fa-thermometer-empty"></i> 温度偏低';
+                tempStatus.className = 'text-primary text-sm mt-1';
+            } else {
+                tempStatus.innerHTML = '<i class="fa fa-thermometer-full"></i> 温度偏高';
+                tempStatus.className = 'text-warning text-sm mt-1';
+            }
+            
+            // 更新温度图表
+            userCharts.tempChart.data.datasets[0].data.pop();
+            userCharts.tempChart.data.datasets[0].data.push(temp);
+            userCharts.tempChart.update();
+            
+            // 随机波动内存使用率 (50-70之间)
+            const memoryUsage = document.getElementById('user-memory-usage');
+            const memoryBar = document.getElementById('user-memory-bar');
+            const memoryUsed = document.getElementById('user-memory-used');
+            
+            let usage = parseFloat(memoryUsage.textContent);
+            usage += (Math.random() - 0.5) * 2;
+            usage = Math.max(50, Math.min(70, usage));
+            memoryUsage.textContent = usage.toFixed(0) + '%';
+            memoryBar.style.width = usage.toFixed(0) + '%';
+            
+            // 计算已使用内存
+            const usedGB = (20 * usage / 100).toFixed(1);
+            memoryUsed.textContent = `${usedGB} GB`;
+            
+            // 更新内存图表
+            userCharts.memoryChart.data.datasets[0].data.pop();
+            userCharts.memoryChart.data.datasets[0].data.push(usage);
+            userCharts.memoryChart.update();
+            
+            // 显示AI建议（如果AI模式激活）
+            const aiTempRecommendation = document.getElementById('user-ai-temp-recommendation');
+            const aiMemoryRecommendation = document.getElementById('user-ai-memory-recommendation');
+            
+            if (aiModeActive) {
+                aiTempRecommendation.classList.remove('hidden');
+                aiMemoryRecommendation.classList.remove('hidden');
+                
+                // 更新AI建议内容
+                if (temp < 23) {
+                    aiTempRecommendation.innerHTML = '<i class="fa fa-lightbulb-o"></i> AI建议: 适当提高温度至23°C';
+                } else if (temp > 25) {
+                    aiTempRecommendation.innerHTML = '<i class="fa fa-lightbulb-o"></i> AI建议: 适当降低温度至25°C';
+                } else {
+                    aiTempRecommendation.innerHTML = '<i class="fa fa-lightbulb-o"></i> AI建议: 温度保持在当前水平';
+                }
+                
+                if (usage > 70) {
+                    aiMemoryRecommendation.innerHTML = '<i class="fa fa-lightbulb-o"></i> AI建议: 需要清理内存释放空间';
+                } else {
+                    aiMemoryRecommendation.innerHTML = '<i class="fa fa-lightbulb-o"></i> AI建议: 内存使用率正常';
+                }
+            } else {
+                aiTempRecommendation.classList.add('hidden');
+                aiMemoryRecommendation.classList.add('hidden');
+            }
+        }
+        
+        // AI自动调节温度
+        function checkAndAdjustTemperatureAI(currentTemp) {
+            // 获取当前小时，模拟不同时段的最佳温度
+            const hour = new Date().getHours();
+            let optimalTemp;
+            
+            // 白天（8-18点）服务器负载较高，最佳温度稍低
+            if (hour >= 8 && hour <= 18) {
+                optimalTemp = 23.5;
+            } else {
+                optimalTemp = 24.5;
+            }
+            
+            // 温度偏差超过阈值则自动调节
+            const sensitivity = parseInt(document.getElementById('temp-sensitivity').value) / 10;
+            const threshold = 0.5 * sensitivity; // 基于灵敏度调整阈值
+            
+            if (Math.abs(currentTemp - optimalTemp) > threshold) {
+                const newTemp = parseFloat((currentTemp > optimalTemp ? currentTemp - 0.5 : currentTemp + 0.5).toFixed(1));
+                document.getElementById('admin-current-temp').textContent = newTemp + '°C';
+                
+                // 更新温度图表
+                adminCharts.tempChart.data.datasets[0].data.pop();
+                adminCharts.tempChart.data.datasets[0].data.push(newTemp);
+                adminCharts.tempChart.update();
+                
+                // 显示AI操作通知
+                showNotification(
+                    'AI自动调节', 
+                    `空调温度已从 ${currentTemp.toFixed(1)}°C 调节至 ${newTemp}°C (基于最佳运行温度)`, 
+                    'ai'
+                );
+                
+                // 更新AI建议
+                document.getElementById('ai-temp-recommendation').innerHTML = 
+                    `<i class="fa fa-lightbulb-o"></i> AI已调节: 温度优化至 ${newTemp}°C`;
+            } else {
+                // 更新AI建议
+                document.getElementById('ai-temp-recommendation').innerHTML = 
+                    `<i class="fa fa-lightbulb-o"></i> AI监控: 温度保持在最佳范围`;
+            }
+        }
+        
+        // AI自动清理内存
+        function checkAndCleanMemoryAI(currentUsage) {
+            // 内存使用率超过80%则自动清理
+            if (currentUsage > 80) {
+                // 模拟清理过程
+                const newUsage = Math.max(60, currentUsage - 15); // 降低15%，最低60%
+                
+                document.getElementById('admin-memory-usage').textContent = newUsage.toFixed(0) + '%';
+                document.getElementById('admin-memory-bar').style.width = newUsage.toFixed(0) + '%';
+                
+                // 计算已使用内存
+                const usedGB = (20 * newUsage / 100).toFixed(1);
+                document.getElementById('admin-memory-used').textContent = `${usedGB} GB`;
+                
+                // 更新内存图表
+                adminCharts.memoryChart.data.datasets[0].data.pop();
+                adminCharts.memoryChart.data.datasets[0].data.push(newUsage);
+                adminCharts.memoryChart.update();
+                
+                // 显示AI操作通知
+                showNotification(
+                    'AI自动优化', 
+                    `内存使用率从 ${currentUsage.toFixed(0)}% 降至 ${newUsage.toFixed(0)}%，释放 ${((currentUsage - newUsage)/100*20).toFixed(1)}GB 空间`, 
+                    'ai'
+                );
+                
+                // 更新AI建议
+                document.getElementById('ai-memory-recommendation').innerHTML = 
+                    `<i class="fa fa-lightbulb-o"></i> AI已清理: 内存使用率优化至 ${newUsage.toFixed(0)}%`;
+            } else {
+                // 更新AI建议
+                if (currentUsage > 70) {
+                    document.getElementById('ai-memory-recommendation').innerHTML = 
+                        `<i class="fa fa-lightbulb-o"></i> AI监控: 内存使用率较高，建议关注`;
+                } else {
+                    document.getElementById('ai-memory-recommendation').innerHTML = 
+                        `<i class="fa fa-lightbulb-o"></i> AI监控: 内存使用率正常`;
+                }
+            }
+        }
+        
+        // 登录处理
+        function handleLogin(username, password) {
+            // 简单的账号密码验证
+            if (username === 'admin' && password === '123456') {
+                // 显示管理员界面
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                document.getElementById('admin-dashboard').classList.add('flex');
+                document.getElementById('admin-username').textContent = '管理员';
+                
+                // 初始化管理员图表
+                adminCharts = initAdminCharts();
+                
+                // 初始化时间
+                updateTime('admin');
+                setInterval(() => updateTime('admin'), 1000);
+                
+                // 设置初始更新时间
+                const now = new Date();
+                document.getElementById('admin-last-update').textContent = `最后更新: ${now.toLocaleString('zh-CN')}`;
+                
+                // 每30秒自动更新一次数据
+                const adminUpdateInterval = setInterval(simulateAdminDataUpdate, 30000);
+                
+                // AI模式切换
+                const aiModeToggle = document.getElementById('ai-mode-toggle');
+                aiModeToggle.addEventListener('change', function() {
+                    aiModeActive = this.checked;
+                    document.getElementById('ai-status-text').textContent = aiModeActive ? '已启用' : '已禁用';
+                    
+                    // 显示AI建议区域
+                    const aiTempRecommendation = document.getElementById('ai-temp-recommendation');
+                    const aiMemoryRecommendation = document.getElementById('ai-memory-recommendation');
+                    
+                    if (aiModeActive) {
+                        aiTempRecommendation.classList.remove('hidden');
+                        aiMemoryRecommendation.classList.remove('hidden');
+                        showNotification('AI模式已启用', '系统将自动调节温度和优化内存使用', 'ai');
+                        
+                        // 启动AI检查间隔
+                        aiInterval = setInterval(() => {
+                            const currentTemp = parseFloat(document.getElementById('admin-current-temp').textContent);
+                            const currentMemory = parseFloat(document.getElementById('admin-memory-usage').textContent);
+                            
+                            if (document.getElementById('ai-auto-temp').checked) {
+                                checkAndAdjustTemperatureAI(currentTemp);
+                            }
+                            
+                            if (document.getElementById('ai-auto-memory').checked) {
+                                checkAndCleanMemoryAI(currentMemory);
+                            }
+                        }, 60000); // 每分钟检查一次
+                    } else {
+                        aiTempRecommendation.classList.add('hidden');
+                        aiMemoryRecommendation.classList.add('hidden');
+                        showNotification('AI模式已禁用', '手动模式下需自行管理服务器参数', 'info');
+                        
+                        // 清除AI检查间隔
+                        clearInterval(aiInterval);
+                    }
+                });
+                
+                // 管理员清理内存按钮
+                document.getElementById('admin-clean-memory').addEventListener('click', function() {
+                    // 添加加载状态
+                    this.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 清理中...';
+                    this.disabled = true;
+                    
+                    // 模拟清理过程
+                    setTimeout(() => {
+                        // 降低内存使用率
+                        const memoryUsage = document.getElementById('admin-memory-usage');
+                        const memoryBar = document.getElementById('admin-memory-bar');
+                        const memoryUsed = document.getElementById('admin-memory-used');
+                        
+                        let usage = parseFloat(memoryUsage.textContent) - 15; // 降低15%
+                        usage = Math.max(30, usage); // 最低30%
+                        memoryUsage.textContent = usage.toFixed(0) + '%';
+                        memoryBar.style.width = usage.toFixed(0) + '%';
+                        
+                        // 计算已使用内存
+                        const usedGB = (20 * usage / 100).toFixed(1);
+                        memoryUsed.textContent = `${usedGB} GB`;
+                        
+                        // 更新内存图表
+                        adminCharts.memoryChart.data.datasets[0].data.pop();
+                        adminCharts.memoryChart.data.datasets[0].data.push(usage);
+                        adminCharts.memoryChart.update();
+                        
+                        // 恢复按钮状态
+                        this.innerHTML = '<i class="fa fa-broom mr-2"></i> 清理内存';
+                        this.disabled = false;
+                        
+                        // 显示成功通知
+                        showNotification('清理成功', '内存清理已完成，使用率降低', 'success');
+                    }, 1500);
+                });
+                
+                // 管理员调低温度按钮
+                document.getElementById('admin-temp-down').addEventListener('click', function() {
+                    const currentTemp = document.getElementById('admin-current-temp');
+                    let temp = parseFloat(currentTemp.textContent);
+                    temp -= 0.5; // 调低0.5度
+                    temp = Math.max(20, temp); // 最低20度
+                    currentTemp.textContent = temp.toFixed(1) + '°C';
+                    
+                    // 更新温度图表
+                    adminCharts.tempChart.data.datasets[0].data.pop();
+                    adminCharts.tempChart.data.datasets[0].data.push(temp);
+                    adminCharts.tempChart.update();
+                    
+                    // 更新温度状态文本
+                    let tempStatus = currentTemp.nextElementSibling;
+                    if (temp >= 23 && temp <= 25) {
+                        tempStatus.innerHTML = '<i class="fa fa-check-circle"></i> 处于最佳范围';
+                        tempStatus.className = 'text-success text-sm mt-1';
+                    } else if (temp < 23) {
+                        tempStatus.innerHTML = '<i class="fa fa-thermometer-empty"></i> 温度偏低';
+                        tempStatus.className = 'text-primary text-sm mt-1';
+                    } else {
+                        tempStatus.innerHTML = '<i class="fa fa-thermometer-full"></i> 温度偏高';
+                        tempStatus.className = 'text-warning text-sm mt-1';
+                    }
+                    
+                    showNotification('温度调整', `空调温度已调低至 ${temp.toFixed(1)}°C`, 'info');
+                });
+                
+                // 管理员调高温度按钮
+                document.getElementById('admin-temp-up').addEventListener('click', function() {
+                    const currentTemp = document.getElementById('admin-current-temp');
+                    let temp = parseFloat(currentTemp.textContent);
+                    temp += 0.5; // 调高0.5度
+                    temp = Math.min(30, temp); // 最高30度
+                    currentTemp.textContent = temp.toFixed(1) + '°C';
+                    
+                    // 更新温度图表
+                    adminCharts.tempChart.data.datasets[0].data.pop();
+                    adminCharts.tempChart.data.datasets[0].data.push(temp);
+                    adminCharts.tempChart.update();
+                    
+                    // 更新温度状态文本
+                    let tempStatus = currentTemp.nextElementSibling;
+                    if (temp >= 23 && temp <= 25) {
+                        tempStatus.innerHTML = '<i class="fa fa-check-circle"></i> 处于最佳范围';
+                        tempStatus.className = 'text-success text-sm mt-1';
+                    } else if (temp < 23) {
+                        tempStatus.innerHTML = '<i class="fa fa-thermometer-empty"></i> 温度偏低';
+                        tempStatus.className = 'text-primary text-sm mt-1';
+                    } else {
+                        tempStatus.innerHTML = '<i class="fa fa-thermometer-full"></i> 温度偏高';
+                        tempStatus.className = 'text-warning text-sm mt-1';
+                    }
+                    
+                    showNotification('温度调整', `空调温度已调高至 ${temp.toFixed(1)}°C`, 'info');
+                });
+                
+                // 管理员生成日志按钮
+                document.getElementById('admin-generate-log').addEventListener('click', function() {
+                    // 添加加载状态
+                    this.querySelector('i').classList.add('fa-spin');
+                    
+                    // 模拟生成过程
+                    setTimeout(() => {
+                        // 恢复按钮状态
+                        this.querySelector('i').classList.remove('fa-spin');
+                        
+                        // 显示成功通知
+                        showNotification('日志生成', '系统日志已成功生成并保存', 'success');
+                    }, 1500);
+                });
+                
+                // 管理员登出按钮
+                document.getElementById('admin-logout').addEventListener('click', function() {
+                    // 清除定时器
+                    clearInterval(adminUpdateInterval);
+                    if (aiInterval) clearInterval(aiInterval);
+                    
+                    // 重置AI状态
+                    aiModeActive = false;
+                    
+                    // 显示登录界面
+                    document.getElementById('admin-dashboard').classList.add('hidden');
+                    document.getElementById('admin-dashboard').classList.remove('flex');
+                    document.getElementById('login-page').classList.remove('hidden');
+                    
+                    // 重置表单
+                    document.getElementById('login-form').reset();
+                });
+                
+                // 滚动时改变导航栏样式
+                window.addEventListener('scroll', function() {
+                    const header = document.querySelector('#admin-dashboard header');
+                    if (window.scrollY > 10) {
+                        header.classList.add('py-2');
+                        header.classList.remove('py-3');
+                    } else {
+                        header.classList.add('py-3');
+                        header.classList.remove('py-2');
+                    }
+                });
+                
+                return true;
+            } else if (username === 'user' && password === '123456') {
+                // 显示普通用户界面
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('user-dashboard').classList.remove('hidden');
+                document.getElementById('user-dashboard').classList.add('flex');
+                document.getElementById('user-username').textContent = '普通用户';
+                
+                // 初始化用户图表
+                userCharts = initUserCharts();
+                
+                // 初始化时间
+                updateTime('user');
+                setInterval(() => updateTime('user'), 1000);
+                
+                // 设置初始更新时间
+                const now = new Date();
+                document.getElementById('user-last-update').textContent = `最后更新: ${now.toLocaleString('zh-CN')}`;
+                
+                // 同步AI状态显示
+                document.getElementById('user-ai-status-text').textContent = aiModeActive ? '已启用' : '已禁用';
+                
+                // 每30秒自动更新一次数据
+                const userUpdateInterval = setInterval(simulateUserDataUpdate, 30000);
+                
+                // 用户生成日志按钮
+                document.getElementById('user-generate-log').addEventListener('click', function() {
+                    // 添加加载状态
+                    this.querySelector('i').classList.add('fa-spin');
+                    
+                    // 模拟生成过程
+                    setTimeout(() => {
+                        // 恢复按钮状态
+                        this.querySelector('i').classList.remove('fa-spin');
+                        
+                        // 显示成功通知
+                        showNotification('日志生成', '系统日志已成功生成并保存', 'success');
+                    }, 1500);
+                });
+                
+                // 用户登出按钮
+                document.getElementById('user-logout').addEventListener('click', function() {
+                    // 清除定时器
+                    clearInterval(userUpdateInterval);
+                    
+                    // 显示登录界面
+                    document.getElementById('user-dashboard').classList.add('hidden');
+                    document.getElementById('user-dashboard').classList.remove('flex');
+                    document.getElementById('login-page').classList.remove('hidden');
+                    
+                    // 重置表单
+                    document.getElementById('login-form').reset();
+                });
+                
+                // 滚动时改变导航栏样式
+                window.addEventListener('scroll', function() {
+                    const header = document.querySelector('#user-dashboard header');
+                    if (window.scrollY > 10) {
+                        header.classList.add('py-2');
+                        header.classList.remove('py-3');
+                    } else {
+                        header.classList.add('py-3');
+                        header.classList.remove('py-2');
+                    }
+                });
+                
+                return true;
+            } else {
+                // 登录失败
+                showNotification('登录失败', '用户名或密码不正确', 'error');
+                return false;
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 登录表单提交
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                handleLogin(username, password);
+            });
+            
+            // 关闭通知按钮
+            document.getElementById('close-notification').addEventListener('click', hideNotification);
+        });
+    </script>
+</body>
+</html>
